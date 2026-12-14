@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="ru" data-ver="2026-12-14-b">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0f12">
+<title>Расписание 9Ж</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f0f12'/><text x='50%25' y='58%25' font-family='sans-serif' font-size='30' font-weight='900' text-anchor='middle' fill='%23ff8a5c'>9Ж</text></svg>">
+<style id="themeVars">
+:root{
+  --bg:#0f0f12;
+  --card:#1b1b22;
+  --card-bg:#1b1b22;
+  --border:#26262f;
+  --text:#f2f2f5;
+  --muted:#7a7a85;
+  --dim:#555560;
+  --accent:#ff8a5c;
+  --accent-soft:#2a1d19;
+  --accent-border:#4a2a1f;
+  --info:#8ab6ff;
+  --info-bg:rgba(138,182,255,.1);
+  --bg-image:none;
+  --bg-overlay:rgba(15,15,18,0.5);
+  --glass-b1:#ff8a5c;
+  --glass-b2:#8ab6ff;
+  --glass-b3:#c56bff;
+}
+</style>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:var(--user-font,-apple-system),BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Noto Sans",sans-serif;
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));position:relative}
+body::before{content:"";position:fixed;inset:0;background:var(--bg-image);background-size:cover;background-position:center;z-index:-2;display:var(--bg-image-display,none)}
+body::after{content:"";position:fixed;inset:0;background:var(--bg-overlay);z-index:-1;display:var(--bg-image-display,none)}
+
+/* === Liquid Glass animated blobs behind content === */
+.glassbg{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;display:none}
+body.glass .glassbg{display:block}
+.glassbg .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;mix-blend-mode:screen;will-change:transform}
+.glassbg .b1{width:55vmax;height:55vmax;left:-15vmax;top:-10vmax;background:var(--glass-b1);animation:float1 22s ease-in-out infinite alternate}
+.glassbg .b2{width:50vmax;height:50vmax;right:-15vmax;top:20vmax;background:var(--glass-b2);animation:float2 26s ease-in-out infinite alternate}
+.glassbg .b3{width:45vmax;height:45vmax;left:10vmax;bottom:-15vmax;background:var(--glass-b3);animation:float3 30s ease-in-out infinite alternate}
+@keyframes float1{0%{transform:translate(0,0) scale(1)}100%{transform:translate(20vw,15vh) scale(1.15)}}
+@keyframes float2{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-18vw,10vh) scale(.9)}}
+@keyframes float3{0%{transform:translate(0,0) scale(1)}100%{transform:translate(10vw,-20vh) scale(1.2)}}
+body.glass.lighttheme .glassbg .blob{opacity:.4;mix-blend-mode:multiply}
+
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 40px;position:relative}
+header{margin:6px 2px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.headright{display:flex;align-items:center;gap:10px}
+.date{color:var(--muted);font-size:13px;text-align:right;line-height:1.3}
+.date b{color:var(--text);font-weight:600;display:block}
+.gear{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);flex-shrink:0}
+.gear svg{width:18px;height:18px}
+
+.now{position:relative;margin:8px 0 18px;padding:14px 16px 16px;border-radius:16px;
+  background:var(--card);border:1px solid var(--border)}
+.now.active{background:linear-gradient(180deg,var(--accent-soft),var(--card));
+  border-color:var(--accent-border)}
+.now.active::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;
+  background:var(--accent);border-radius:0 2px 2px 0}
+.now .label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.now.active .label{color:var(--accent)}
+.now .title{font-size:19px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+.now .meta{color:var(--muted);font-size:13px}
+.now .count{position:absolute;top:14px;right:14px;color:var(--text);
+  font-weight:700;font-size:13px;background:rgba(255,255,255,.06);padding:4px 10px;border-radius:999px}
+.now.active .count{color:var(--accent);background:rgba(255,138,92,.1)}
+.now .next{color:var(--muted);font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.now .next b{color:var(--text);font-weight:600}
+
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 6px}
+.tab{text-align:center;padding:9px 0 8px;border-radius:10px;cursor:pointer;
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);font-weight:600;font-size:14px;transition:.12s}
+.tab small{display:block;color:var(--dim);font-size:10px;margin-top:2px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.tab.active{color:var(--text);background:var(--card);border-color:#3a3a46}
+.tab.today:not(.active){border-color:var(--accent);color:var(--accent)}
+.tab.today:not(.active) small{color:var(--accent);opacity:.7}
+
+.dayhead{color:var(--muted);font-size:12px;margin:14px 2px 10px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+
+.lesson{position:relative;padding:12px 14px 12px 16px;border-radius:14px;margin:8px 0;
+  background:var(--card);border:1px solid var(--border);transition:.12s}
+body.glass .lesson, body.glass .now, body.glass .tab.active, body.glass .gear{
+  background:color-mix(in srgb,var(--text) 8%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);
+  backdrop-filter:blur(22px) saturate(1.8);
+  border-color:color-mix(in srgb,var(--text) 16%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 18%,transparent), 0 8px 24px rgba(0,0,0,.18)}
+body.glass .lesson.current, body.glass .now.active{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--text) 8%,transparent));
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+body.glass .room{background:color-mix(in srgb,var(--info) 18%,transparent)}
+body.glass .tab:not(.active){background:color-mix(in srgb,var(--text) 4%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lesson.current{background:linear-gradient(180deg,var(--accent-soft),var(--card));border-color:var(--accent-border)}
+.lesson.current::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;
+  background:var(--accent);border-radius:0 2px 2px 0}
+.lesson.past.dimmed{opacity:.55}
+.lesson.hidden{display:none}
+#list.notoday .lesson{opacity:.72}
+.dayhead{display:flex;align-items:center;gap:8px}
+.dayhead .notodaytag{color:var(--accent);font-weight:700;letter-spacing:0;text-transform:none;font-size:11px;padding:2px 9px;border:1px solid var(--accent-border);border-radius:999px;background:var(--accent-soft);display:none}
+.dayhead.notoday .notodaytag{display:inline-block}
+
+.row1{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.num{color:var(--muted);font-weight:700;font-size:13px;min-width:16px}
+.time{color:var(--text);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.lesson.current .time{color:var(--accent)}
+.room{color:var(--info);font-weight:600;font-size:12px;padding:2px 8px;border-radius:6px;
+  background:var(--info-bg);font-variant-numeric:tabular-nums}
+.tag{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:5px;
+  background:rgba(255,255,255,.05);color:var(--muted);font-weight:600;letter-spacing:.02em}
+.subject{font-size:16px;font-weight:600;margin:4px 0 3px;line-height:1.3;letter-spacing:-.005em}
+.teacher{color:var(--muted);font-size:13px}
+.teacher.hide{display:none}
+.room.hide{display:none}
+
+/* === Homework === */
+.hw{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--info) 10%,transparent);border:1px solid color-mix(in srgb,var(--info) 25%,transparent);display:flex;align-items:flex-start;gap:10px}
+.hw .hwicon{color:var(--info);font-size:14px;line-height:1;margin-top:2px}
+.hw .hwbody{flex:1;min-width:0}
+.hw .hwlabel{font-size:10px;color:var(--info);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.hw .hwtext{font-size:14px;line-height:1.4;word-wrap:break-word}
+.hw .hwmeta{font-size:11px;color:var(--muted);margin-top:4px}
+.hw.done{opacity:.55}
+.hw.done .hwtext{text-decoration:line-through}
+.hwcheck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;margin-top:1px;background:transparent;color:var(--info);font-size:14px;font-weight:700}
+.hwcheck.on{background:var(--info);border-color:var(--info);color:#fff}
+.hwadd{margin-top:8px;font-size:12px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:7px;border:1px dashed var(--border);background:transparent}
+.hwadd:hover{color:var(--accent);border-color:var(--accent-border)}
+.hwdel{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;padding:0 4px;align-self:flex-start}
+.hwdel:hover{color:var(--accent)}
+
+footer{text-align:center;margin-top:28px;color:var(--dim);font-size:12px}
+footer b{color:var(--muted);font-weight:600}
+
+/* === Settings panel === */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;opacity:0;pointer-events:none;transition:.2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  -webkit-backdrop-filter:blur(30px) saturate(1.4);
+  backdrop-filter:blur(30px) saturate(1.4);
+  border-radius:20px 20px 0 0;z-index:11;max-height:88vh;overflow-y:auto;
+  transform:translateY(100%);transition:.24s cubic-bezier(.2,.9,.3,1);
+  padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+  border-top:1px solid color-mix(in srgb,var(--text) 15%,transparent);
+  box-shadow:0 -20px 60px rgba(0,0,0,.4)}
+.sheet .toggle, .sheet .filebtn, .sheet .fontcard, .sheet .reset{
+  background:color-mix(in srgb,var(--text) 5%,transparent)}
+.sheet.show{transform:translateY(0)}
+.sheet h2{margin:0 0 14px;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+.sheet h2 button{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;padding:0 6px}
+.sheet h3{margin:16px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themecard{aspect-ratio:1/1.15;border-radius:12px;cursor:pointer;position:relative;overflow:hidden;border:2px solid transparent;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}
+.themecard.sel{border-color:var(--accent)}
+.themecard span{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);z-index:2;position:relative}
+.themecard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.5))}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--border)}
+.toggle:last-child{border-bottom:none}
+.toggle label{font-size:15px;font-weight:500}
+.toggle small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+.sw{position:relative;width:46px;height:28px;background:#333;border-radius:14px;cursor:pointer;transition:.2s;flex-shrink:0}
+.sw.on{background:var(--accent)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.2s}
+.sw.on::after{left:21px}
+.fileinput{display:none}
+.filebtn{display:block;width:100%;padding:11px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--text);font-weight:600;font-size:14px;cursor:pointer;text-align:center;margin:6px 0 2px}
+.filebtn.has{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft)}
+.slider{width:100%;margin:8px 0;accent-color:var(--accent)}
+.sliderrow{display:flex;align-items:center;gap:10px;padding:4px 0}
+.sliderrow small{min-width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.fonts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.fontcard{padding:14px 10px;border-radius:10px;border:1px solid var(--border);cursor:pointer;text-align:center;font-weight:600;font-size:15px;background:transparent}
+.fontcard.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.reset{display:block;width:100%;padding:11px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--muted);font-weight:500;font-size:13px;cursor:pointer;text-align:center;margin-top:14px}
+
+/* === Auth block === */
+.authbox{padding:12px;border-radius:12px;border:1px solid var(--border);background:color-mix(in srgb,var(--text) 3%,transparent);margin-bottom:8px}
+.authbox .who{font-size:14px;font-weight:600}
+.authbox .mail{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-all}
+.authbox .role{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border);text-transform:uppercase;letter-spacing:.05em}
+.authbox .role.student{background:var(--info-bg);color:var(--info);border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border-radius:10px;background:#fff;color:#1f1f1f;border:none;font-weight:600;font-size:14px;cursor:pointer}
+.gbtn svg{width:18px;height:18px}
+
+/* === HW dialog === */
+.dlg{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.6)}
+.dlg.show{display:flex}
+.dlg .box{width:100%;max-width:400px;background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px}
+.dlg h3{margin:0 0 4px;font-size:17px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0}
+.dlg .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.dlg textarea, .dlg input[type=date]{width:100%;padding:10px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--text);font-size:14px;font-family:inherit;resize:vertical}
+.dlg textarea{min-height:80px;margin-bottom:10px}
+.dlg .row{display:flex;gap:8px;margin-top:10px}
+.dlg button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-weight:600;cursor:pointer;font-size:14px}
+.dlg button.prim{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div class="glassbg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div class="wrap">
+  <header>
+    <h1>Расписание <span>9Ж</span></h1>
+    <div class="headright">
+      <div class="date"><b id="todayNum">—</b><span id="todayDow"></span></div>
+      <div class="gear" id="gearBtn" title="Настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div id="now"></div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="dayhead" id="dayDate"><span id="dayName"></span><span class="notodaytag">не сегодня</span></div>
+
+  <div id="list"></div>
+
+  <footer>сделал <b>Жангир</b> · <span id="hwStat">ДЗ оффлайн</span></footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <h2>Настройки <button id="closeBtn">✕</button></h2>
+
+  <h3>Аккаунт</h3>
+  <div id="authSlot">
+    <div style="color:var(--muted);font-size:13px;margin-bottom:8px">Войдите, чтобы видеть и добавлять домашние задания.</div>
+    <button class="gbtn" id="googleBtn">
+      <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2 30.2 0 24 0 14.6 0 6.4 5.4 2.6 13.3l7.8 6C12.2 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.7c-.6 3-2.3 5.5-4.9 7.2l7.6 5.9c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2.1 15.3-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.7 2.3-6.4 0-11.8-3.9-13.6-9.8l-7.8 6C6.4 42.6 14.6 48 24 48z"/></svg>
+      Войти через Google
+    </button>
+  </div>
+
+  <h3>Тема</h3>
+  <div class="themes" id="themes"></div>
+
+  <h3>Свой фон</h3>
+  <input type="file" accept="image/*" class="fileinput" id="bgInput">
+  <button class="filebtn" id="bgBtn">Выбрать изображение</button>
+  <div class="sliderrow" id="bgDimRow" style="display:none">
+    <small>Затемн.</small>
+    <input type="range" class="slider" id="bgDim" min="0" max="90" step="5" value="50">
+    <small id="bgDimVal">50%</small>
+  </div>
+  <button class="filebtn" id="bgClear" style="display:none;margin-top:4px">Убрать фон</button>
+
+  <h3>Шрифт</h3>
+  <div class="fonts" id="fonts"></div>
+  <input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" class="fileinput" id="fontInput">
+  <button class="filebtn" id="fontBtn" style="margin-top:8px">Загрузить свой шрифт (.ttf)</button>
+
+  <h3>Внешний вид</h3>
+  <div class="toggle"><div><label>Liquid Glass</label><small>Цветные пятна и размытые карточки</small></div><div class="sw" id="sw-glass"></div></div>
+
+  <h3>Что показывать</h3>
+  <div class="toggle"><div><label>Затемнять прошедшие пары</label><small>Серые до прозрачности</small></div><div class="sw" id="sw-dim"></div></div>
+  <div class="toggle"><div><label>Показывать факультативы</label><small>Необязательные уроки</small></div><div class="sw" id="sw-fac"></div></div>
+  <div class="toggle"><div><label>Показывать учителей</label></div><div class="sw" id="sw-teacher"></div></div>
+  <div class="toggle"><div><label>Показывать кабинеты</label></div><div class="sw" id="sw-room"></div></div>
+
+  <h3>Уведомления</h3>
+  <div class="toggle"><div><label id="notifLabel">Уведомления о парах</label><small id="notifHint">—</small></div><div class="sw" id="sw-notif"></div></div>
+
+  <h3>Обновления по воздуху</h3>
+  <div style="color:var(--muted);font-size:12px;margin-bottom:8px">Вставьте ссылку на новую версию (.html). Приложение будет сверять её при запуске.</div>
+  <input type="url" id="updUrlInput" placeholder="https://..." style="width:100%;padding:11px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--text);font-size:13px;margin-bottom:8px">
+  <button class="filebtn" id="checkBtn">Проверить обновление сейчас</button>
+  <div id="updStatus" style="font-size:12px;color:var(--muted);margin-top:6px;text-align:center"></div>
+
+  <button class="reset" id="resetBtn">Сбросить все настройки</button>
+</div>
+
+<!-- HW dialog -->
+<div class="dlg" id="hwDlg">
+  <div class="box">
+    <h3 id="hwDlgTitle">Добавить ДЗ</h3>
+    <div class="sub" id="hwDlgSub">—</div>
+    <textarea id="hwText" placeholder="Текст задания: §34, №235, §35 прочитать…"></textarea>
+    <label style="font-size:12px;color:var(--muted)">Сдать до (необязательно)</label>
+    <input type="date" id="hwDue">
+    <div class="row">
+      <button id="hwCancel">Отмена</button>
+      <button class="prim" id="hwSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = ["вс","пн","вт","ср","чт","пт","сб"];
+const DAYS_FULL = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+
+const WEEK = {
+  1: { name:"Понедельник", lessons:[
+    {t:"08:00-08:40",s:"Классный час",p:"Улжамал Касымовна",r:"206",tag:"fac"},
+    {t:"08:45-09:25",s:"Физика",p:"Баян Ержанқызы",r:"202"},
+    {t:"09:35-10:15",s:"Химия",p:"Манат Бахытовна",r:"302"},
+    {t:"10:20-11:00",s:"Алгебра",p:"Нәйла Асқарқызы",r:"206"},
+    {t:"11:10-11:50",s:"Русский язык",p:"Улжамал Касымовна",r:"206"},
+    {t:"11:55-12:35",s:"Иностранный язык",p:"Айнур Муратказиевна",r:"413/44"},
+    {t:"12:40-13:20",s:"Биология (по выбору)",p:"Шынар Сапарқызы",r:"43",tag:"fac"},
+    {t:"13:25-14:00",s:"Алгебра (по выбору)",p:"Нәйла Асқарқызы",r:"206",tag:"fac"},
+  ]},
+  2: { name:"Вторник", lessons:[
+    {t:"08:00-08:40",s:"Алгебра",p:"Нәйла Асқарқызы",r:"34"},
+    {t:"08:45-09:25",s:"Казахский язык и литература",p:"Шынар Толеевна",r:"37/15"},
+    {t:"09:35-10:15",s:"Русская литература",p:"Улжамал Касымовна",r:"206"},
+    {t:"10:20-11:00",s:"Биология",p:"Шынар Сапарқызы",r:"43"},
+    {t:"11:10-11:50",s:"История Казахстана",p:"Дана Мараткызы",r:"13"},
+    {t:"11:55-12:35",s:"Физическая культура",p:"Ерхан Барисулы",r:""},
+    {t:"12:40-13:20",s:"Цифровая математика",p:"Нәйла Асқарқызы",r:"206",tag:"fac"},
+    {t:"13:25-14:00",s:"Графические методы уравнений и неравенств",p:"Нәйла Асқарқызы",r:"206",tag:"fac"},
+  ]},
+  3: { name:"Среда", lessons:[
+    {t:"08:00-08:40",s:"Химия",p:"Манат Бахытовна",r:"302"},
+    {t:"08:45-09:25",s:"История Казахстана",p:"Дана Мараткызы",r:"13"},
+    {t:"09:35-10:15",s:"Русский язык",p:"Улжамал Касымовна",r:"206"},
+    {t:"10:20-11:00",s:"Физическая культура",p:"Ерхан Барисулы",r:""},
+    {t:"11:10-11:50",s:"Художественный труд",p:"Касен Каримович",r:""},
+    {t:"11:55-12:35",s:"Казахский язык и литература",p:"Шынар Толеевна",r:"37/15"},
+    {t:"12:40-13:20",s:"Физика (по выбору)",p:"Баян Ержанқызы",r:"202",tag:"fac"},
+    {t:"13:25-14:00",s:"Функционалдық сауаттылық негіздері",p:"Асемгуль Кенжебековна",r:"206",tag:"fac"},
+  ]},
+  4: { name:"Четверг", lessons:[
+    {t:"08:00-08:40",s:"Физика",p:"Баян Ержанқызы",r:"202"},
+    {t:"08:45-09:25",s:"Всемирная история",p:"Дана Мараткызы",r:"13"},
+    {t:"09:35-10:15",s:"Основы права",p:"Дана Мараткызы",r:"13"},
+    {t:"10:20-11:00",s:"Казахский язык и литература",p:"Шынар Толеевна",r:"37/15"},
+    {t:"11:10-11:50",s:"Информатика",p:"Куляш Зупановна",r:"47/47А"},
+    {t:"11:55-12:35",s:"Иностранный язык",p:"Айнур Муратказиевна",r:"413/44"},
+    {t:"12:40-13:20",s:"Задачи на развитие мат. грамотности",p:"Нәйла Асқарқызы",r:"35",tag:"fac"},
+    {t:"13:25-14:00",s:"Основы механики",p:"Баян Ержанқызы",r:"206",tag:"fac"},
+    {t:"14:05-14:45",s:"Закон и Порядок",p:"Жазира Жусуповна",r:"206",tag:"fac"},
+  ]},
+  5: { name:"Пятница", lessons:[
+    {t:"08:00-08:40",s:"Алгебра",p:"Нәйла Асқарқызы",r:"205"},
+    {t:"08:45-09:25",s:"Биология",p:"Шынар Сапарқызы",r:"43"},
+    {t:"09:35-10:15",s:"Геометрия",p:"Нәйла Асқарқызы",r:"206"},
+    {t:"10:20-11:00",s:"Иностранный язык",p:"Айнур Муратказиевна",r:"413/44"},
+    {t:"11:10-11:50",s:"География",p:"Гульжан Кабтаевна",r:"46"},
+    {t:"11:55-12:35",s:"Основы механики",p:"Баян Ержанқызы",r:""},
+    {t:"12:40-13:20",s:"Русская литература",p:"Улжамал Касымовна",r:"206"},
+    {t:"13:25-14:00",s:"Физическая культура: спортивные игры",p:"Ерхан Барисулы",r:"",tag:"fac"},
+  ]},
+};
+
+// ==== ЗДЕСЬ МЕНЯЕШЬ СВОИ ДАННЫЕ ====
+// 1) Email'ы учителей/админов (только они смогут добавлять ДЗ)
+const TEACHER_EMAILS = [
+  "samsungtvzalishko@gmail.com",   // Ты, классный руководитель
+  // "another.teacher@gmail.com",
+];
+// 2) ID класса в Firestore — путь /classes/{CLASS_ID}/homework
+const CLASS_ID = "9zh";
+// 3) Firebase конфиг (возьми из консоли Firebase → настройки проекта → Web app)
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAOd-u-hJwe3BxflU0oKIZbfhECkBgMP_M",
+  authDomain: "zh--raspisanie.firebaseapp.com",
+  projectId: "zh--raspisanie",
+  storageBucket: "zh--raspisanie.firebasestorage.app",
+  messagingSenderId: "785391049618",
+  appId: "1:785391049618:web:4a849ff31fff5e0f1d3f4b",
+};
+// ====================================
+
+// === ТЕМЫ ===
+const LIGHT_THEMES = new Set(["light","paper"]);
+const THEMES = {
+  "minimal": {
+    name:"Минимал", preview:"linear-gradient(135deg,#0f0f12,#1b1b22)",
+    vars:{"--bg":"#0f0f12","--card":"#1b1b22","--border":"#26262f","--text":"#f2f2f5","--muted":"#7a7a85","--dim":"#555560","--accent":"#ff8a5c","--accent-soft":"#2a1d19","--accent-border":"#4a2a1f","--info":"#8ab6ff","--info-bg":"rgba(138,182,255,.1)","--glass-b1":"#ff8a5c","--glass-b2":"#8ab6ff","--glass-b3":"#c56bff"}
+  },
+  "neon": {
+    name:"Неон", preview:"linear-gradient(135deg,#1a0a1f,#2d0a38)",
+    vars:{"--bg":"#0d0618","--card":"rgba(255,255,255,.04)","--border":"rgba(255,43,214,.3)","--text":"#f6e9ff","--muted":"#a98fc7","--dim":"#6d5a85","--accent":"#ff2bd6","--accent-soft":"rgba(255,43,214,.12)","--accent-border":"rgba(255,43,214,.4)","--info":"#2bffd6","--info-bg":"rgba(43,255,214,.1)","--glass-b1":"#ff2bd6","--glass-b2":"#2bffd6","--glass-b3":"#6b4bff"}
+  },
+  "blue": {
+    name:"Океан", preview:"linear-gradient(135deg,#04091f,#0a1030)",
+    vars:{"--bg":"#04091f","--card":"rgba(255,255,255,.04)","--border":"rgba(0,217,255,.3)","--text":"#eaf4ff","--muted":"#8aa3c7","--dim":"#4a6080","--accent":"#00d9ff","--accent-soft":"rgba(0,217,255,.12)","--accent-border":"rgba(0,217,255,.4)","--info":"#ffcc33","--info-bg":"rgba(255,204,51,.1)","--glass-b1":"#00d9ff","--glass-b2":"#3b82f6","--glass-b3":"#6366f1"}
+  },
+  "forest": {
+    name:"Лес", preview:"linear-gradient(135deg,#0d1912,#162821)",
+    vars:{"--bg":"#0d1912","--card":"#162821","--border":"#223a30","--text":"#eaf5ee","--muted":"#8aa698","--dim":"#4e6659","--accent":"#5ce6a0","--accent-soft":"#13261c","--accent-border":"#285a3d","--info":"#f5d175","--info-bg":"rgba(245,209,117,.1)","--glass-b1":"#5ce6a0","--glass-b2":"#f5d175","--glass-b3":"#3b9b6a"}
+  },
+  "sunset": {
+    name:"Закат", preview:"linear-gradient(135deg,#1a0a14,#2a1522)",
+    vars:{"--bg":"#180a14","--card":"#241420","--border":"#3a2032","--text":"#fff0f0","--muted":"#b89ab0","--dim":"#755e70","--accent":"#ff6b85","--accent-soft":"#2a1620","--accent-border":"#5a2a3a","--info":"#ffb366","--info-bg":"rgba(255,179,102,.1)","--glass-b1":"#ff6b85","--glass-b2":"#ffb366","--glass-b3":"#c56bff"}
+  },
+  "light": {
+    name:"Светлая", preview:"linear-gradient(135deg,#f6f6fa,#eaeaf0)",
+    vars:{"--bg":"#f6f6fa","--card":"#ffffff","--border":"#e5e5ec","--text":"#1a1a20","--muted":"#6a6a75","--dim":"#aaa","--accent":"#e55a30","--accent-soft":"#ffeadf","--accent-border":"#ffc8ad","--info":"#2563eb","--info-bg":"rgba(37,99,235,.1)","--glass-b1":"#ff8a5c","--glass-b2":"#8ab6ff","--glass-b3":"#c56bff"}
+  },
+  "paper": {
+    name:"Бумага", preview:"linear-gradient(135deg,#f5ecd9,#ede0c3)",
+    vars:{"--bg":"#f5ecd9","--card":"#fef7e4","--border":"#d9cba3","--text":"#2a2418","--muted":"#7a6b4a","--dim":"#aa9a70","--accent":"#c73e1d","--accent-soft":"#fde3d9","--accent-border":"#e9a898","--info":"#6b4a2a","--info-bg":"rgba(107,74,42,.1)","--glass-b1":"#c73e1d","--glass-b2":"#6b4a2a","--glass-b3":"#d9a95b"}
+  },
+  "mono": {
+    name:"Моно", preview:"linear-gradient(135deg,#000,#111)",
+    vars:{"--bg":"#000000","--card":"#0a0a0a","--border":"#1e1e1e","--text":"#ffffff","--muted":"#888","--dim":"#444","--accent":"#ffffff","--accent-soft":"#141414","--accent-border":"#3a3a3a","--info":"#aaaaaa","--info-bg":"rgba(255,255,255,.08)","--glass-b1":"#444","--glass-b2":"#666","--glass-b3":"#888"}
+  },
+};
+
+const FONTS = {
+  "default": { name:"Системный", css:"-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,sans-serif" },
+  "rounded": { name:"Округлый", css:"ui-rounded,'SF Pro Rounded','Nunito',sans-serif" },
+  "serif":   { name:"Серифный", css:"Georgia,'Times New Roman',serif" },
+  "mono":    { name:"Моно",     css:"ui-monospace,'SF Mono',Menlo,Consolas,monospace" },
+};
+
+// === SETTINGS ===
+const SKEY = "shimi_settings_v2";
+const defaultSettings = {
+  theme: "minimal", font: "default",
+  customBg: null, bgDim: 50,
+  customFont: null, customFontName: "",
+  dimPast: false, showFac: true, showTeacher: true, showRoom: true,
+  notifyOn: true, glass: false, updateUrl: "",
+};
+let S = loadSettings();
+function loadSettings(){
+  try{ return Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem(SKEY)||"{}")) }
+  catch(e){ return Object.assign({}, defaultSettings) }
+}
+function saveSettings(){ localStorage.setItem(SKEY, JSON.stringify(S)) }
+
+function applyTheme(){
+  const t = THEMES[S.theme] || THEMES.minimal;
+  const root = document.documentElement;
+  for(const [k,v] of Object.entries(t.vars)){ root.style.setProperty(k, v) }
+  const mtc = document.querySelector('meta[name="theme-color"]');
+  if(mtc) mtc.setAttribute("content", t.vars["--bg"]);
+  document.body.classList.toggle("lighttheme", LIGHT_THEMES.has(S.theme));
+}
+function applyFont(){
+  const root = document.documentElement;
+  if(S.font === "custom" && S.customFont){
+    let st = document.getElementById("customFontFace");
+    if(!st){ st = document.createElement("style"); st.id = "customFontFace"; document.head.appendChild(st) }
+    st.textContent = `@font-face{font-family:"UserFont";src:url(${S.customFont});font-display:swap}`;
+    root.style.setProperty("--user-font", `"UserFont",-apple-system,sans-serif`);
+  } else {
+    root.style.setProperty("--user-font", (FONTS[S.font]||FONTS.default).css);
+    const st = document.getElementById("customFontFace");
+    if(st) st.textContent = "";
+  }
+}
+function applyBg(){
+  const root = document.documentElement;
+  if(S.customBg){
+    root.style.setProperty("--bg-image", `url(${S.customBg})`);
+    root.style.setProperty("--bg-image-display", "block");
+    const d = S.bgDim/100;
+    root.style.setProperty("--bg-overlay", `rgba(0,0,0,${d})`);
+  } else {
+    root.style.setProperty("--bg-image-display", "none");
+  }
+}
+function applyGlass(){ document.body.classList.toggle("glass", !!S.glass) }
+function applyAll(){ applyTheme(); applyFont(); applyBg(); applyGlass(); renderAll(); }
+
+// === RENDER ===
+function parseT(s){const [h,m]=s.split(":").map(Number);return h*60+m}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function fmtMin(m){const h=Math.floor(m/60),mm=m%60;return h?`${h}ч ${mm}м`:`${mm} мин`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+const todayDow = (()=>{const d=new Date().getDay();return (d>=1&&d<=5)?d:1})();
+let activeDay = todayDow;
+
+function renderTabs(){
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  for(let d=1; d<=5; d++){
+    const b = document.createElement("div");
+    b.className = "tab"+(d===activeDay?" active":"")+(d===todayDow?" today":"");
+    b.innerHTML = `${DAYS[d]}<small>${WEEK[d].name}</small>`;
+    b.onclick = ()=>{ activeDay = d; renderDay(); renderTabs(); };
+    el.appendChild(b);
+  }
+}
+
+// === HOMEWORK STATE ===
+// HW.byDaySubject: Map "dow|subject" -> array of {id, text, due, createdAt, authorName}
+const HW = { byDaySubject: new Map(), loaded: false };
+const DONE_KEY = "shimi_hw_done_v1";
+function loadDone(){ try{ return new Set(JSON.parse(localStorage.getItem(DONE_KEY)||"[]")) }catch(e){ return new Set() } }
+function saveDone(set){ localStorage.setItem(DONE_KEY, JSON.stringify([...set])) }
+let doneSet = loadDone();
+
+function hwKey(dow, subject){ return dow+"|"+subject }
+function hwFor(dow, subject){ return HW.byDaySubject.get(hwKey(dow,subject)) || [] }
+
+function renderDay(){
+  const day = WEEK[activeDay];
+  const isToday = activeDay === todayDow;
+  document.getElementById("dayName").textContent = day.name;
+  document.getElementById("dayDate").classList.toggle("notoday", !isToday);
+  const list = document.getElementById("list");
+  list.className = isToday ? "" : "notoday";
+  list.innerHTML = "";
+  const nm = nowMin();
+  day.lessons.forEach((l,i)=>{
+    if(l.tag==="fac" && !S.showFac) return;
+    const [a,b] = l.t.split("-");
+    const sa = parseT(a), sb = parseT(b);
+    let cls = "lesson";
+    if(isToday){
+      if(nm >= sa && nm <= sb) cls += " current";
+      else if(nm > sb) cls += " past" + (S.dimPast?" dimmed":"");
+    }
+    const tagHtml = l.tag==="fac" ? `<span class="tag">факультатив</span>` : "";
+    const roomHtml = l.r ? `<span class="room${S.showRoom?"":" hide"}">${l.r}</span>` : "";
+    const teacherHtml = `<div class="teacher${S.showTeacher?"":" hide"}">${l.p}</div>`;
+
+    // Homework block
+    const items = hwFor(activeDay, l.s);
+    let hwHtml = "";
+    for(const h of items){
+      const isDone = doneSet.has(h.id);
+      const dueHtml = h.due ? ` · до ${esc(h.due)}` : "";
+      const metaHtml = `<div class="hwmeta">${esc(h.authorName||"учитель")}${dueHtml}</div>`;
+      const delBtn = AUTH.isTeacher ? `<button class="hwdel" data-del="${h.id}" title="Удалить">✕</button>` : "";
+      hwHtml += `
+        <div class="hw ${isDone?"done":""}">
+          <button class="hwcheck ${isDone?"on":""}" data-done="${h.id}">${isDone?"✓":""}</button>
+          <div class="hwbody">
+            <div class="hwlabel">Домашнее задание</div>
+            <div class="hwtext">${esc(h.text)}</div>
+            ${metaHtml}
+          </div>
+          ${delBtn}
+        </div>`;
+    }
+    const addBtn = AUTH.isTeacher ? `<div class="hwadd" data-add="${esc(l.s)}">＋ Добавить ДЗ</div>` : "";
+
+    const el = document.createElement("div");
+    el.className = cls;
+    el.innerHTML = `
+      <div class="row1">
+        <span class="num">${i+1}</span>
+        <span class="time">${l.t}</span>
+        ${roomHtml}
+        ${tagHtml}
+      </div>
+      <div class="subject">${esc(l.s)}</div>
+      ${teacherHtml}
+      ${hwHtml}
+      ${addBtn}
+    `;
+    list.appendChild(el);
+  });
+
+  // Wire HW buttons
+  list.querySelectorAll("[data-done]").forEach(btn=>{
+    btn.onclick = (e)=>{
+      e.stopPropagation();
+      const id = btn.getAttribute("data-done");
+      if(doneSet.has(id)) doneSet.delete(id); else doneSet.add(id);
+      saveDone(doneSet); renderDay();
+    };
+  });
+  list.querySelectorAll("[data-del]").forEach(btn=>{
+    btn.onclick = async (e)=>{
+      e.stopPropagation();
+      if(!confirm("Удалить задание?")) return;
+      const id = btn.getAttribute("data-del");
+      await window.deleteHW(id);
+    };
+  });
+  list.querySelectorAll("[data-add]").forEach(btn=>{
+    btn.onclick = ()=>openHwDlg(btn.getAttribute("data-add"));
+  });
+}
+
+function renderNow(){
+  const el = document.getElementById("now");
+  const d = new Date();
+  const dow = d.getDay();
+  document.getElementById("todayNum").textContent = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  document.getElementById("todayDow").textContent = DAYS_FULL[dow];
+  if(dow<1||dow>5){ el.innerHTML = ""; el.style.display = "none"; return; }
+  const lessons = WEEK[dow].lessons;
+  const nm = nowMin();
+  let cur=null, next=null;
+  for(let i=0;i<lessons.length;i++){
+    const l = lessons[i];
+    if(l.tag==="fac" && !S.showFac) continue;
+    const [a,b] = l.t.split("-");
+    const sa=parseT(a), sb=parseT(b);
+    if(nm>=sa && nm<=sb){ cur={l,sa,sb,i}; for(let j=i+1;j<lessons.length;j++){ if(!(lessons[j].tag==="fac"&&!S.showFac)){ next={l:lessons[j]}; break;} } break; }
+    if(nm<sa){ next={l,sa,sb}; break; }
+  }
+  const roomTxt = l => (l.r && S.showRoom)?` · каб. ${l.r}`:"";
+  const teacherTxt = l => S.showTeacher?` · ${l.p}`:"";
+  if(cur){
+    const left = cur.sb - nm;
+    const nxt = next ? `<div class="next">Далее <b>${esc(next.l.s)}</b>${roomTxt(next.l)}</div>` : "";
+    el.innerHTML = `
+      <div class="count">${fmtMin(left)}</div>
+      <div class="label">Сейчас идёт</div>
+      <div class="title">${esc(cur.l.s)}</div>
+      <div class="meta">${cur.l.t}${teacherTxt(cur.l)}${roomTxt(cur.l)}</div>${nxt}`;
+    el.className = "now active"; el.style.display = "";
+  } else if(next){
+    const to = next.sa - nm;
+    el.innerHTML = `
+      <div class="count">через ${fmtMin(to)}</div>
+      <div class="label">Следующий урок</div>
+      <div class="title">${esc(next.l.s)}</div>
+      <div class="meta">${next.l.t}${teacherTxt(next.l)}${roomTxt(next.l)}</div>`;
+    el.className = "now"; el.style.display = "";
+  } else { el.innerHTML = ""; el.style.display = "none"; }
+}
+
+function renderAll(){ renderTabs(); renderDay(); renderNow(); }
+
+// === Settings UI ===
+function renderThemeGrid(){
+  const el = document.getElementById("themes");
+  el.innerHTML = "";
+  for(const [key,t] of Object.entries(THEMES)){
+    const c = document.createElement("div");
+    c.className = "themecard"+(S.theme===key?" sel":"");
+    c.style.background = t.preview;
+    c.innerHTML = `<span>${t.name}</span>`;
+    c.onclick = ()=>{ S.theme = key; saveSettings(); applyAll(); renderThemeGrid(); };
+    el.appendChild(c);
+  }
+}
+function renderFontGrid(){
+  const el = document.getElementById("fonts");
+  el.innerHTML = "";
+  for(const [key,f] of Object.entries(FONTS)){
+    const c = document.createElement("div");
+    c.className = "fontcard"+(S.font===key?" sel":"");
+    c.style.fontFamily = f.css;
+    c.textContent = f.name;
+    c.onclick = ()=>{ S.font = key; saveSettings(); applyFont(); renderFontGrid(); };
+    el.appendChild(c);
+  }
+  if(S.customFont){
+    const c = document.createElement("div");
+    c.className = "fontcard"+(S.font==="custom"?" sel":"");
+    c.style.fontFamily = `"UserFont"`;
+    c.textContent = S.customFontName || "Свой";
+    c.onclick = ()=>{ S.font = "custom"; saveSettings(); applyFont(); renderFontGrid(); };
+    el.appendChild(c);
+  }
+}
+function renderBgUI(){
+  const dimRow = document.getElementById("bgDimRow");
+  const clearBtn = document.getElementById("bgClear");
+  const btn = document.getElementById("bgBtn");
+  if(S.customBg){
+    btn.textContent = "Заменить изображение";
+    btn.classList.add("has");
+    dimRow.style.display = "flex";
+    clearBtn.style.display = "block";
+    document.getElementById("bgDim").value = S.bgDim;
+    document.getElementById("bgDimVal").textContent = S.bgDim+"%";
+  } else {
+    btn.textContent = "Выбрать изображение";
+    btn.classList.remove("has");
+    dimRow.style.display = "none";
+    clearBtn.style.display = "none";
+  }
+}
+function renderToggles(){
+  const map = {"sw-glass":"glass","sw-dim":"dimPast","sw-fac":"showFac","sw-teacher":"showTeacher","sw-room":"showRoom","sw-notif":"notifyOn"};
+  for(const [id,key] of Object.entries(map)){
+    const el = document.getElementById(id);
+    el.classList.toggle("on", !!S[key]);
+    el.onclick = ()=>{
+      S[key] = !S[key];
+      saveSettings();
+      el.classList.toggle("on", !!S[key]);
+      if(key==="glass") applyGlass(); else renderAll();
+      if(key==="notifyOn") updateNotifLabel();
+    };
+  }
+  updateNotifLabel();
+}
+function updateNotifLabel(){
+  const hint = document.getElementById("notifHint");
+  const isApp = window.AndroidApp && window.AndroidApp.isNativeNotify && window.AndroidApp.isNativeNotify();
+  if(isApp){
+    hint.textContent = S.notifyOn ? "Будут приходить о начале и конце урока" : "Отключены";
+  } else {
+    if(typeof Notification==="undefined"){ hint.textContent = "Не поддерживаются"; return; }
+    if(Notification.permission==="granted") hint.textContent = S.notifyOn?"Разрешены браузером":"Выключены в приложении";
+    else if(Notification.permission==="denied") hint.textContent = "Заблокированы браузером";
+    else hint.textContent = "Нажмите, чтобы разрешить";
+  }
+}
+
+// === Settings panel events ===
+const scrim = document.getElementById("scrim");
+const sheet = document.getElementById("sheet");
+function openSheet(){ scrim.classList.add("show"); sheet.classList.add("show") }
+function closeSheet(){ scrim.classList.remove("show"); sheet.classList.remove("show") }
+document.getElementById("gearBtn").onclick = openSheet;
+document.getElementById("closeBtn").onclick = closeSheet;
+scrim.onclick = closeSheet;
+
+document.getElementById("bgBtn").onclick = ()=>document.getElementById("bgInput").click();
+document.getElementById("bgInput").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ S.customBg = r.result; saveSettings(); applyBg(); renderBgUI(); };
+  r.readAsDataURL(f);
+};
+document.getElementById("bgClear").onclick = ()=>{ S.customBg = null; saveSettings(); applyBg(); renderBgUI(); };
+document.getElementById("bgDim").oninput = (e)=>{
+  S.bgDim = parseInt(e.target.value); saveSettings(); applyBg();
+  document.getElementById("bgDimVal").textContent = S.bgDim+"%";
+};
+document.getElementById("fontBtn").onclick = ()=>document.getElementById("fontInput").click();
+document.getElementById("fontInput").onchange = (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    S.customFont = r.result;
+    S.customFontName = f.name.replace(/\.(ttf|otf|woff2?|)$/i,"") || "Свой";
+    S.font = "custom";
+    saveSettings(); applyFont(); renderFontGrid();
+  };
+  r.readAsDataURL(f);
+};
+
+// === OTA UPDATE ===
+function getUpdUrl(){
+  if(window.AndroidApp && window.AndroidApp.getUpdateUrl){
+    try{ return window.AndroidApp.getUpdateUrl() || ""; }catch(e){}
+  }
+  return localStorage.getItem("shimi_upd_url") || "";
+}
+function setUpdUrl(url){
+  if(window.AndroidApp && window.AndroidApp.setUpdateUrl){
+    try{ window.AndroidApp.setUpdateUrl(url); }catch(e){}
+  }
+  localStorage.setItem("shimi_upd_url", url || "");
+}
+const updUrlInput = document.getElementById("updUrlInput");
+updUrlInput.value = getUpdUrl();
+updUrlInput.onchange = updUrlInput.onblur = ()=>{ setUpdUrl(updUrlInput.value.trim()) };
+
+async function checkUpdate(manual){
+  const stat = document.getElementById("updStatus");
+  const url = getUpdUrl();
+  if(!url){ if(manual) stat.textContent = "Вставьте ссылку выше"; return; }
+  if(manual) stat.textContent = "Проверяю…";
+  try{
+    const res = await fetch(url, {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const html = await res.text();
+    if(!html.includes("</html>") || html.length < 1000) throw new Error("файл не похож на расписание");
+    const curVer = document.documentElement.getAttribute("data-ver") || "";
+    const m = html.match(/data-ver=["']([^"']+)["']/);
+    const newVer = m ? m[1] : "";
+    if(newVer && curVer && newVer === curVer){
+      if(manual) stat.textContent = "Уже последняя версия"; return;
+    }
+    if(window.AndroidApp && window.AndroidApp.saveUpdate){
+      window.AndroidApp.saveUpdate(html);
+      stat.textContent = "Обновлено. Перезапуск…";
+      setTimeout(()=>location.reload(), 600);
+    } else { document.open(); document.write(html); document.close(); }
+  }catch(e){ if(manual) stat.textContent = "Не удалось: " + e.message; }
+}
+document.getElementById("checkBtn").onclick = ()=>checkUpdate(true);
+setTimeout(()=>checkUpdate(false), 1500);
+
+document.getElementById("resetBtn").onclick = ()=>{
+  if(!confirm("Сбросить все настройки?")) return;
+  localStorage.removeItem(SKEY);
+  S = loadSettings(); applyAll();
+  renderThemeGrid(); renderFontGrid(); renderBgUI(); renderToggles();
+};
+
+// === HW DIALOG ===
+window.AUTH = { user:null, isTeacher:false };
+const AUTH = window.AUTH;
+let hwDlgSubject = null;
+function openHwDlg(subject){
+  if(!AUTH.isTeacher){ alert("Только учитель может добавлять ДЗ."); return; }
+  hwDlgSubject = subject;
+  document.getElementById("hwDlgSub").textContent = `${WEEK[activeDay].name} · ${subject}`;
+  document.getElementById("hwText").value = "";
+  document.getElementById("hwDue").value = "";
+  document.getElementById("hwDlg").classList.add("show");
+}
+function closeHwDlg(){ document.getElementById("hwDlg").classList.remove("show") }
+document.getElementById("hwCancel").onclick = closeHwDlg;
+document.getElementById("hwDlg").onclick = (e)=>{ if(e.target.id==="hwDlg") closeHwDlg(); };
+document.getElementById("hwSave").onclick = async ()=>{
+  const text = document.getElementById("hwText").value.trim();
+  const due = document.getElementById("hwDue").value || "";
+  if(!text){ return; }
+  await window.addHW(activeDay, hwDlgSubject, text, due);
+  closeHwDlg();
+};
+
+// === INIT ===
+applyAll();
+renderThemeGrid(); renderFontGrid(); renderBgUI(); renderToggles();
+setInterval(()=>{ if(activeDay===todayDow) renderDay(); renderNow(); }, 30000);
+
+// Stubs replaced by Firebase module below
+window.addHW = async function(){ alert("Firebase не настроен (см. начало файла)."); };
+window.deleteHW = async function(){ alert("Firebase не настроен."); };
+// Expose state + helpers module needs
+window.HW = HW;
+window.WEEK = WEEK;
+window.TEACHER_EMAILS = TEACHER_EMAILS;
+window.CLASS_ID = CLASS_ID;
+window.FIREBASE_CONFIG = FIREBASE_CONFIG;
+window.renderDay = renderDay;
+window.esc = esc;
+</script>
+
+<!-- === Firebase module === -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const CFG = window.FIREBASE_CONFIG;
+const TEACHER_EMAILS = window.TEACHER_EMAILS;
+const CLASS_ID = window.CLASS_ID;
+const AUTH = window.AUTH;
+const HW = window.HW;
+const esc = window.esc;
+const renderDay = window.renderDay;
+const configured = CFG && CFG.apiKey && !CFG.apiKey.startsWith("PASTE");
+
+const authSlot = document.getElementById("authSlot");
+const hwStat = document.getElementById("hwStat");
+const googleBtn = document.getElementById("googleBtn");
+
+function setStat(txt){ hwStat.textContent = txt }
+
+if(!configured){
+  setStat("ДЗ оффлайн: добавь Firebase-ключи в начале файла");
+  googleBtn.onclick = ()=>alert("Сначала настрой Firebase: вставь ключи в FIREBASE_CONFIG в начале schedule.html");
+} else {
+  const app = initializeApp(CFG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // === Auth UI ===
+  googleBtn.onclick = async ()=>{
+    try{
+      const provider = new GoogleAuthProvider();
+      try { await signInWithPopup(auth, provider); }
+      catch(e){
+        // WebView иногда блокирует popup — пробуем redirect
+        if(String(e.code||"").includes("popup")) await signInWithRedirect(auth, provider);
+        else throw e;
+      }
+    }catch(e){ alert("Не удалось войти: "+e.message) }
+  };
+  getRedirectResult(auth).catch(()=>{});
+
+  function renderAuth(user){
+    if(!user){
+      authSlot.innerHTML = `
+        <div style="color:var(--muted);font-size:13px;margin-bottom:8px">Войдите, чтобы видеть и добавлять домашние задания.</div>
+        <button class="gbtn" id="googleBtn2">
+          <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2 30.2 0 24 0 14.6 0 6.4 5.4 2.6 13.3l7.8 6C12.2 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.7c-.6 3-2.3 5.5-4.9 7.2l7.6 5.9c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2.1 15.3-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.7 2.3-6.4 0-11.8-3.9-13.6-9.8l-7.8 6C6.4 42.6 14.6 48 24 48z"/></svg>
+          Войти через Google
+        </button>`;
+      document.getElementById("googleBtn2").onclick = googleBtn.onclick;
+      return;
+    }
+    const isT = TEACHER_EMAILS.includes((user.email||"").toLowerCase());
+    authSlot.innerHTML = `
+      <div class="authbox">
+        <div class="who">${esc(user.displayName||"Ученик")}</div>
+        <div class="mail">${esc(user.email||"")}</div>
+        <div class="role ${isT?"":"student"}">${isT?"Учитель":"Ученик"}</div>
+      </div>
+      <button class="filebtn" id="signOutBtn">Выйти</button>`;
+    document.getElementById("signOutBtn").onclick = ()=>signOut(auth);
+  }
+
+  onAuthStateChanged(auth, (user)=>{
+    AUTH.user = user;
+    AUTH.isTeacher = !!(user && TEACHER_EMAILS.includes((user.email||"").toLowerCase()));
+    renderAuth(user);
+    renderDay();
+  });
+
+  // === Firestore subscribe ===
+  const col = collection(db, "classes", CLASS_ID, "homework");
+  const q = query(col, orderBy("createdAt", "desc"));
+  onSnapshot(q, (snap)=>{
+    HW.byDaySubject.clear();
+    snap.forEach(docSnap=>{
+      const d = docSnap.data();
+      const key = d.dow+"|"+d.subject;
+      if(!HW.byDaySubject.has(key)) HW.byDaySubject.set(key, []);
+      HW.byDaySubject.get(key).push({
+        id: docSnap.id,
+        text: d.text || "",
+        due: d.due || "",
+        authorName: d.authorName || "",
+        createdAt: d.createdAt
+      });
+    });
+    HW.loaded = true;
+    setStat(`ДЗ онлайн: ${snap.size}`);
+    renderDay();
+  }, (err)=>{
+    setStat("Ошибка Firestore: "+err.code);
+  });
+
+  // === Teacher actions ===
+  window.__addHW = async (dow, subject, text, due)=>{
+    if(!AUTH.user) return alert("Сначала войдите через Google");
+    if(!AUTH.isTeacher) return alert("Только учитель может добавлять ДЗ");
+    try{
+      await addDoc(col, {
+        dow, subject, text, due,
+        authorEmail: AUTH.user.email,
+        authorName: AUTH.user.displayName || AUTH.user.email,
+        createdAt: serverTimestamp(),
+      });
+    }catch(e){ alert("Не удалось сохранить: "+e.message) }
+  };
+  window.__delHW = async (id)=>{
+    if(!AUTH.isTeacher) return;
+    try{ await deleteDoc(doc(col, id)); }catch(e){ alert("Не удалось удалить: "+e.message) }
+  };
+
+  // Overwrite stubs
+  window.addHW = async (dow, subj, text, due)=>window.__addHW(dow, subj, text, due);
+  window.deleteHW = async (id)=>window.__delHW(id);
+}
+
+</script>
+
+</body>
+</html>
